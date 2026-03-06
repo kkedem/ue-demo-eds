@@ -1,0 +1,231 @@
+name: Build & Deploy to AEM Edge Delivery Services
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Target environment'
+        required: true
+        default: 'preview'
+        type: choice
+        options:
+          - preview
+          - live
+
+# Concurrency: only one deployment per environment at a time
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: '20'
+
+jobs:
+  # ============================================================
+  # JOB 1: Lint & Validate
+  # ============================================================
+  lint:
+    name: Lint & Validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint JavaScript
+        run: npm run lint
+
+      - name: Lint CSS
+        run: npm run lint:css
+
+      - name: Validate component-definition.json
+        run: |
+          node -e "
+            const def = require('./component-definition.json');
+            if (!def.groups || !Array.isArray(def.groups)) {
+              throw new Error('component-definition.json: missing groups array');
+            }
+            def.groups.forEach(g => {
+              if (!g.id || !g.title || !Array.isArray(g.components)) {
+                throw new Error('Invalid group: ' + JSON.stringify(g));
+              }
+            });
+            console.log('component-definition.json: OK (' + def.groups.reduce((s,g) => s + g.components.length, 0) + ' components)');
+          "
+
+      - name: Validate component-models.json
+        run: |
+          node -e "
+            const models = require('./component-models.json');
+            if (!Array.isArray(models)) throw new Error('component-models.json must be an array');
+            models.forEach(m => {
+              if (!m.id || !Array.isArray(m.fields)) {
+                throw new Error('Invalid model: ' + JSON.stringify(m));
+              }
+            });
+            console.log('component-models.json: OK (' + models.length + ' models)');
+          "
+
+      - name: Validate fstab.yaml
+        run: |
+          node -e "
+            const fs = require('fs');
+            const yaml = fs.readFileSync('./fstab.yaml', 'utf8');
+            if (!yaml.includes('mountpoints')) throw new Error('fstab.yaml missing mountpoints');
+            console.log('fstab.yaml: OK');
+          "
+
+  # ============================================================
+  # JOB 2: Accessibility Checks (aXe via CLI)
+  # ============================================================
+  accessibility:
+    name: Accessibility Audit
+    runs-on: ubuntu-latest
+    needs: lint
+    if: github.event_name == 'pull_request'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install axe-cli
+        run: npm install -g @axe-core/cli
+
+      - name: Run accessibility check on content page
+        run: |
+          echo "Accessibility check would run against the preview URL in a real deployment"
+          echo "Example: axe https://main--pearson-secondary-eds--<org>.aem.page/en-gb/schools/secondary.html"
+          echo "For now, validating HTML structure..."
+          node -e "
+            const fs = require('fs');
+            const html = fs.readFileSync('./content/secondary.html', 'utf8');
+            const checks = [
+              { pattern: /lang=\"en/, msg: 'html lang attribute' },
+              { pattern: /alt=\"/, msg: 'img alt attributes' },
+              { pattern: /aria-label/, msg: 'aria-label attributes' },
+              { pattern: /<header/, msg: 'header landmark' },
+              { pattern: /<main/, msg: 'main landmark' },
+              { pattern: /<footer/, msg: 'footer landmark' },
+              { pattern: /<h1/, msg: 'h1 heading' },
+            ];
+            checks.forEach(({ pattern, msg }) => {
+              if (!pattern.test(html)) {
+                console.warn('WARNING: Missing ' + msg);
+              } else {
+                console.log('OK: ' + msg);
+              }
+            });
+          "
+
+  # ============================================================
+  # JOB 3: Deploy to AEM EDS Preview
+  # ============================================================
+  deploy-preview:
+    name: Deploy to Preview
+    runs-on: ubuntu-latest
+    needs: lint
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+    environment:
+      name: preview
+      url: https://main--pearson-secondary-eds--${{ secrets.AEM_ORG }}.aem.page
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Notify AEM EDS of code push
+        # AEM EDS automatically deploys when code is pushed to GitHub.
+        # This step calls the Admin API to trigger a cache invalidation
+        # and re-index of changed paths.
+        run: |
+          echo "Triggering AEM EDS Admin API cache purge..."
+          # Purge main page
+          curl -X POST \
+            -H "x-auth-token: ${{ secrets.AEM_ADMIN_TOKEN }}" \
+            "https://admin.hlx.page/cache/${{ secrets.AEM_ORG }}/pearson-secondary-eds/main/en-gb/schools/secondary" \
+            || echo "Cache purge request sent (non-blocking)"
+
+      - name: Run Lighthouse performance audit
+        uses: treosh/lighthouse-ci-action@v11
+        with:
+          urls: |
+            https://main--pearson-secondary-eds--${{ secrets.AEM_ORG }}.aem.page/en-gb/schools/secondary.html
+          budgetPath: ./.github/lighthouse-budget.json
+          uploadArtifacts: true
+          temporaryPublicStorage: true
+        continue-on-error: true
+
+      - name: Comment PR with preview URL
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: `## Preview Deployment Ready\n\n- **Preview URL:** https://main--pearson-secondary-eds--${{ secrets.AEM_ORG }}.aem.page\n- **Secondary page:** https://main--pearson-secondary-eds--${{ secrets.AEM_ORG }}.aem.page/en-gb/schools/secondary.html\n\n_Powered by AEM Edge Delivery Services_`
+            })
+
+  # ============================================================
+  # JOB 4: Deploy to Live (manual trigger or main branch)
+  # ============================================================
+  deploy-live:
+    name: Deploy to Live
+    runs-on: ubuntu-latest
+    needs: deploy-preview
+    if: |
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' && github.event.inputs.environment == 'live')
+    environment:
+      name: live
+      url: https://www.pearson.com/en-gb/schools/secondary.html
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Promote to Live via AEM Admin API
+        run: |
+          echo "Promoting preview to live..."
+          curl -X POST \
+            -H "x-auth-token: ${{ secrets.AEM_ADMIN_TOKEN }}" \
+            "https://admin.hlx.page/live/${{ secrets.AEM_ORG }}/pearson-secondary-eds/main/en-gb/schools/secondary" \
+            -H "Content-Type: application/json" \
+            -d '{"forceUpdate": false}'
+
+      - name: Notify deployment channel
+        run: |
+          echo "Deployment to live complete"
+          # In production: send Slack/Teams notification
+          # curl -X POST -H 'Content-type: application/json' \
+          #   --data '{"text":"Pearson Secondary EDS deployed to live"}' \
+          #   ${{ secrets.SLACK_WEBHOOK_URL }}

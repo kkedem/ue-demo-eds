@@ -1,0 +1,25 @@
+[
+  {
+    "path": "/*",
+    "resourceSizes": [
+      { "resourceType": "total",      "budget": 500 },
+      { "resourceType": "script",     "budget": 150 },
+      { "resourceType": "stylesheet", "budget": 50 },
+      { "resourceType": "image",      "budget": 300 },
+      { "resourceType": "font",       "budget": 80 }
+    ],
+    "timings": [
+      { "metric": "first-contentful-paint",   "budget": 1500 },
+      { "metric": "largest-contentful-paint", "budget": 2500 },
+      { "metric": "total-blocking-time",      "budget": 200 },
+      { "metric": "cumulative-layout-shift",  "budget": 0.1 },
+      { "metric": "interactive",              "budget": 3500 }
+    ],
+    "scores": [
+      { "category": "performance",   "minScore": 90 },
+      { "category": "accessibility", "minScore": 95 },
+      { "category": "best-practices","minScore": 90 },
+      { "category": "seo",           "minScore": 90 }
+    ]
+  }
+]

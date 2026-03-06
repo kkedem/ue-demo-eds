@@ -1,0 +1,428 @@
+/*
+ * Pearson Secondary Schools - Global Styles
+ * AEM + Edge Delivery Services POC
+ * Brand: Pearson UK (https://www.pearson.com/en-gb/schools/secondary.html)
+ */
+
+/* =============================================
+   1. CSS Custom Properties (Design Tokens)
+   ============================================= */
+
+:root {
+  /* Pearson Brand Colors */
+  --color-primary: #007FA3;
+  --color-primary-dark: #005A70;
+  --color-primary-light: #E8F4F8;
+  --color-primary-lighter: #F0FAFD;
+
+  /* Secondary / accent */
+  --color-accent: #DA3A00;
+  --color-accent-light: #FFF0EB;
+
+  /* Navy (used in hero backgrounds) */
+  --color-navy: #1A2E44;
+  --color-navy-mid: #2C4A6E;
+
+  /* Neutral palette */
+  --color-white: #FFFFFF;
+  --color-off-white: #F7F7F7;
+  --color-border: #E5E5E5;
+  --color-text: #333333;
+  --color-text-muted: #767676;
+  --color-text-light: #9B9B9B;
+
+  /* Subject colors */
+  --color-subject-english: #005A70;
+  --color-subject-maths: #2C6E3F;
+  --color-subject-science: #7B2D8B;
+  --color-subject-history: #C0392B;
+  --color-subject-geography: #1A6A4A;
+  --color-subject-languages: #E67E22;
+  --color-subject-computing: #2980B9;
+  --color-subject-arts: #8E44AD;
+  --color-subject-pe: #E74C3C;
+  --color-subject-pshe: #16A085;
+  --color-subject-business: #2C3E50;
+  --color-subject-drama: #D35400;
+
+  /* Typography */
+  --font-family-body: 'Open Sans', 'Helvetica Neue', Arial, sans-serif;
+  --font-family-heading: 'Open Sans', 'Helvetica Neue', Arial, sans-serif;
+  --font-weight-regular: 400;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* Type scale */
+  --font-size-xs: 0.75rem;    /* 12px */
+  --font-size-sm: 0.875rem;   /* 14px */
+  --font-size-base: 1rem;     /* 16px */
+  --font-size-md: 1.125rem;   /* 18px */
+  --font-size-lg: 1.25rem;    /* 20px */
+  --font-size-xl: 1.5rem;     /* 24px */
+  --font-size-2xl: 1.875rem;  /* 30px */
+  --font-size-3xl: 2.25rem;   /* 36px */
+  --font-size-4xl: 3rem;      /* 48px */
+
+  /* Line heights */
+  --line-height-tight: 1.2;
+  --line-height-base: 1.5;
+  --line-height-relaxed: 1.7;
+
+  /* Spacing */
+  --spacing-xs: 0.25rem;    /* 4px */
+  --spacing-sm: 0.5rem;     /* 8px */
+  --spacing-md: 1rem;       /* 16px */
+  --spacing-lg: 1.5rem;     /* 24px */
+  --spacing-xl: 2rem;       /* 32px */
+  --spacing-2xl: 3rem;      /* 48px */
+  --spacing-3xl: 4rem;      /* 64px */
+  --spacing-4xl: 6rem;      /* 96px */
+
+  /* Layout */
+  --max-width: 1200px;
+  --max-width-text: 720px;
+  --container-padding: 1.5rem;
+  --section-padding: 4rem 1.5rem;
+
+  /* Borders */
+  --border-radius-sm: 4px;
+  --border-radius-md: 8px;
+  --border-radius-lg: 12px;
+  --border-radius-xl: 16px;
+  --border-radius-full: 100px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.10), 0 2px 6px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.12), 0 4px 12px rgba(0, 0, 0, 0.08);
+  --shadow-hover: 0 8px 24px rgba(0, 127, 163, 0.18);
+
+  /* Transitions */
+  --transition-fast: 150ms ease;
+  --transition-base: 250ms ease;
+  --transition-slow: 400ms ease;
+}
+
+/* =============================================
+   2. Reset & Base
+   ============================================= */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-family-body);
+  font-weight: var(--font-weight-regular);
+  font-size: var(--font-size-base);
+  color: var(--color-text);
+  line-height: var(--line-height-base);
+  background-color: var(--color-white);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Prevent FOUC before JS initializes */
+body:not(.appear) {
+  display: none;
+}
+
+img, picture, video, canvas, svg {
+  display: block;
+  max-width: 100%;
+}
+
+input, button, textarea, select {
+  font: inherit;
+}
+
+p, h1, h2, h3, h4, h5, h6 {
+  overflow-wrap: break-word;
+  margin: 0 0 1rem 0;
+}
+
+/* =============================================
+   3. Typography
+   ============================================= */
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-family-heading);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  color: var(--color-navy);
+}
+
+h1 { font-size: var(--font-size-4xl); }
+h2 { font-size: var(--font-size-3xl); }
+h3 { font-size: var(--font-size-2xl); }
+h4 { font-size: var(--font-size-xl); }
+h5 { font-size: var(--font-size-lg); }
+h6 { font-size: var(--font-size-base); }
+
+@media (max-width: 768px) {
+  h1 { font-size: var(--font-size-3xl); }
+  h2 { font-size: var(--font-size-2xl); }
+  h3 { font-size: var(--font-size-xl); }
+}
+
+p {
+  line-height: var(--line-height-relaxed);
+  color: var(--color-text);
+}
+
+a {
+  color: var(--color-primary);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+a:hover {
+  color: var(--color-primary-dark);
+  text-decoration: underline;
+}
+
+strong {
+  font-weight: var(--font-weight-semibold);
+}
+
+/* =============================================
+   4. Layout
+   ============================================= */
+
+main {
+  display: block;
+}
+
+.section {
+  padding: var(--section-padding);
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.section > .default-content-wrapper,
+.section > div {
+  max-width: var(--max-width);
+  margin: 0 auto;
+}
+
+/* Section variants */
+.section.background-light {
+  background-color: var(--color-off-white);
+}
+
+.section.background-blue {
+  background-color: var(--color-primary);
+  color: var(--color-white);
+}
+
+.section.background-navy {
+  background-color: var(--color-navy);
+  color: var(--color-white);
+}
+
+.section.background-light-blue {
+  background-color: var(--color-primary-lighter);
+}
+
+/* Section headings (default-content) */
+.section > .default-content-wrapper h2 {
+  font-size: var(--font-size-3xl);
+  text-align: center;
+  margin-bottom: var(--spacing-md);
+}
+
+.section > .default-content-wrapper p {
+  text-align: center;
+  font-size: var(--font-size-md);
+  color: var(--color-text-muted);
+  max-width: var(--max-width-text);
+  margin: 0 auto var(--spacing-2xl);
+}
+
+/* =============================================
+   5. Buttons
+   ============================================= */
+
+a.button,
+button.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 1.75rem;
+  border-radius: var(--border-radius-full);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  font-family: var(--font-family-body);
+  cursor: pointer;
+  border: 2px solid transparent;
+  text-decoration: none;
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast),
+    border-color var(--transition-fast),
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast);
+  white-space: nowrap;
+}
+
+a.button:hover,
+button.button:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-hover);
+  text-decoration: none;
+}
+
+/* Primary button */
+a.button.primary,
+button.button.primary {
+  background-color: var(--color-primary);
+  color: var(--color-white);
+  border-color: var(--color-primary);
+}
+
+a.button.primary:hover,
+button.button.primary:hover {
+  background-color: var(--color-primary-dark);
+  border-color: var(--color-primary-dark);
+}
+
+/* Secondary button (outline) */
+a.button.secondary,
+button.button.secondary {
+  background-color: transparent;
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+a.button.secondary:hover,
+button.button.secondary:hover {
+  background-color: var(--color-primary);
+  color: var(--color-white);
+}
+
+/* White variant (on dark backgrounds) */
+a.button.white,
+button.button.white {
+  background-color: var(--color-white);
+  color: var(--color-primary);
+  border-color: var(--color-white);
+}
+
+a.button.white:hover,
+button.button.white:hover {
+  background-color: var(--color-primary-light);
+}
+
+/* White outline variant */
+a.button.white-outline,
+button.button.white-outline {
+  background-color: transparent;
+  color: var(--color-white);
+  border-color: var(--color-white);
+}
+
+a.button.white-outline:hover,
+button.button.white-outline:hover {
+  background-color: var(--color-white);
+  color: var(--color-primary);
+}
+
+.button-container {
+  margin: 0;
+}
+
+/* =============================================
+   6. Utility Classes
+   ============================================= */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+.eyebrow {
+  display: inline-block;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+  margin-bottom: var(--spacing-md);
+}
+
+.eyebrow.white {
+  color: var(--color-white);
+  opacity: 0.8;
+}
+
+.tag {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--border-radius-full);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  background-color: var(--color-primary-light);
+  color: var(--color-primary-dark);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* =============================================
+   7. Block skeleton (loading states)
+   ============================================= */
+
+.block[data-block-status='loading'] {
+  min-height: 200px;
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: skeleton 1.5s infinite;
+  border-radius: var(--border-radius-md);
+}
+
+@keyframes skeleton {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* =============================================
+   8. Responsive images
+   ============================================= */
+
+picture > img {
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+
+/* =============================================
+   9. Focus styles (accessibility)
+   ============================================= */
+
+:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* =============================================
+   10. Print
+   ============================================= */
+
+@media print {
+  header, footer, .promo-banner { display: none; }
+  a[href]::after { content: ' (' attr(href) ')'; }
+}
